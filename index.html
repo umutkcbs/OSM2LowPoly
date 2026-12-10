@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World Drive 3D — Real-World Map Driving</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Condensed All-in-One Top Navbar -->
+      <header id="top-bar" class="glass-bar">
+        <div class="nav-row">
+          <div class="brand">
+            <div class="brand-dot"></div>
+            <span class="brand-title">WD<span class="accent">3D</span></span>
+          </div>
+
+          <div class="search-wrapper">
+            <div class="search-input-row">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                id="place-search-input"
+                type="text"
+                placeholder="Search place or lat, lon..."
+                autocomplete="off"
+              />
+              <button id="search-confirm-btn" class="primary-btn">Go</button>
+            </div>
+            <div id="search-suggestions" class="suggestions-dropdown hidden"></div>
+          </div>
+
+          <div class="nav-divider"></div>
+
+          <!-- Compact Camera & Vehicle Quick Bar -->
+          <div class="nav-group">
+            <button id="camera-mode-btn" class="nav-btn" title="Cycle Camera (C)">Cam: Chase</button>
+            <button id="first-person-btn" class="nav-btn" title="First Person Cockpit (V)">1P</button>
+            <button id="city-cam-btn" class="nav-btn" title="City Builder Aerial Cam (B)">City</button>
+            <button id="headlights-btn" class="nav-btn" title="Toggle Headlights (L)">Lights: Auto</button>
+            <button id="reset-car-btn" class="nav-btn" title="Reset Car to Road (R)">Reset</button>
+          </div>
+
+          <div class="nav-divider"></div>
+
+          <!-- Compact Day/Night Quick Pills -->
+          <div class="nav-group">
+            <span id="time-display" class="mono nav-clock">14:30</span>
+            <button class="preset-btn nav-pill" data-hour="6.3">Dawn</button>
+            <button class="preset-btn nav-pill active" data-hour="14.5">Day</button>
+            <button class="preset-btn nav-pill" data-hour="18.6">Sunset</button>
+            <button class="preset-btn nav-pill" data-hour="22.5">Night</button>
+          </div>
+
+          <button id="toggle-panel-btn" class="nav-btn nav-settings-btn" title="Open Settings & Spots Drawer">
+            ⚙ Menu ▾
+          </button>
+        </div>
+
+        <!-- Collapsible Condensed Top Drawer (All Settings, Spots, Projections & Stats) -->
+        <aside id="control-panel" class="nav-drawer collapsed">
+          <div class="drawer-col">
+            <span class="drawer-label">Quick Spots</span>
+            <div class="chip-wrap">
+              <button class="chip-btn" data-place="Galata Tower, Istanbul" data-lat="41.0256" data-lon="28.9741">Istanbul</button>
+              <button class="chip-btn" data-place="Lombard Street, San Francisco" data-lat="37.8021" data-lon="-122.4187">San Francisco</button>
+              <button class="chip-btn" data-place="Monte Carlo, Monaco" data-lat="43.7384" data-lon="7.4246">Monaco</button>
+              <button class="chip-btn" data-place="Shibuya Crossing, Tokyo" data-lat="35.6595" data-lon="139.7004">Tokyo</button>
+              <button class="chip-btn" data-place="Zermatt, Switzerland" data-lat="46.0207" data-lon="7.7491">Zermatt</button>
+              <button class="chip-btn" data-place="Offline Demo Valley" data-demo="true">Demo</button>
+            </div>
+            <div class="drawer-inline">
+              <input id="time-slider" type="range" min="0" max="24" step="0.05" value="14.5" />
+              <label class="toggle-row">
+                <input id="auto-cycle-chk" type="checkbox" />
+                <span>Auto Sky</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="drawer-col">
+            <span class="drawer-label">Terrain &amp; Satellite</span>
+            <div class="drawer-inline">
+              <button class="layer-btn preset-btn nav-pill active" data-layer="hybrid">Hybrid</button>
+              <button class="layer-btn preset-btn nav-pill" data-layer="satellite">Satellite</button>
+              <button class="layer-btn preset-btn nav-pill" data-layer="canny">Canny</button>
+              <button class="layer-btn preset-btn nav-pill" data-layer="stylized">3D</button>
+              <span class="nav-sep">|</span>
+              <button class="satq-btn preset-btn nav-pill" data-satq="1k">1K</button>
+              <button class="satq-btn preset-btn nav-pill active" data-satq="2k">2K</button>
+              <button class="satq-btn preset-btn nav-pill" data-satq="4k">4K</button>
+            </div>
+            <div class="drawer-inline">
+              <label class="toggle-row">
+                <input id="sat-all-meshes-chk" type="checkbox" />
+                <span>Sat All Meshes</span>
+              </label>
+              <label class="toggle-row">
+                <input id="sat-roads-chk" type="checkbox" />
+                <span>Sat Roads</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="drawer-col">
+            <span class="drawer-label">Scooter Motorcycle &amp; Engine</span>
+            <div class="drawer-inline">
+              <div class="swatches">
+                <button class="swatch" data-color="#c4cbd4" style="background:#c4cbd4" title="Silver"></button>
+                <button class="swatch active" data-color="#e63946" style="background:#e63946" title="Sport Red"></button>
+                <button class="swatch" data-color="#2563eb" style="background:#2563eb"></button>
+                <button class="swatch" data-color="#10b981" style="background:#10b981"></button>
+                <button class="swatch" data-color="#f8fafc" style="background:#f8fafc"></button>
+                <button class="swatch" data-color="#1e293b" style="background:#1e293b"></button>
+              </div>
+              <button id="quality-btn" class="nav-btn">Detail: High</button>
+              <button id="render-scale-btn" class="nav-btn" title="3D render resolution (lower = faster, stretched to the screen)">Res: 50%</button>
+              <button id="retro-btn" class="nav-btn" title="Retro look: dithering, grain, vignette">Filter: Retro</button>
+              <button id="sound-btn" class="nav-btn" title="Engines, traffic, sea, birds, crowd">Sound: On</button>
+              <button id="music-btn" class="nav-btn" title="Background music (M)">Music: On</button>
+              <button id="traffic-btn" class="nav-btn" title="Cycle NPC Traffic Density (T)">Traffic: Normal</button>
+              <button id="clear-cache-btn" class="nav-btn">Cache: 0</button>
+            </div>
+            <div class="drawer-stats mono">
+              <span id="location-badge" class="badge">Ready</span>
+              <span>Bldg <strong id="stat-buildings">0</strong></span>
+              <span>Rd <strong id="stat-roads">0</strong></span>
+              <span>Tree <strong id="stat-trees">0</strong></span>
+              <span>Prop <strong id="stat-props">0</strong></span>
+              <span>Elev <strong id="stat-elev">0 m</strong></span>
+              <span id="stat-surface">Asphalt</span>
+            </div>
+          </div>
+        </aside>
+      </header>
+
+      <!-- Compact Bottom-Left Radar Minimap -->
+      <div id="bottom-left">
+        <!-- Speed, gear, heading & boost, docked above the minimap -->
+        <div class="nav-speedo hud-speedo glass-panel mono">
+          <div class="nav-speed-top">
+            <strong id="speed-value">0</strong>
+            <span class="nav-unit">KM/H</span>
+            <span id="gear-display" class="nav-gear">N</span>
+            <span id="heading-display" class="nav-muted">000° N</span>
+            <span id="fps-display" class="nav-muted">60 FPS</span>
+          </div>
+          <div class="speed-bar-bg">
+            <div id="speed-bar-fill"></div>
+          </div>
+          <div class="boost-row" title="Boost: wheelie (Q) to earn, Shift to spend">
+            <span class="nav-unit">BOOST</span>
+            <div class="boost-bar-bg"><div id="boost-bar-fill"></div></div>
+          </div>
+        </div>
+        <div id="minimap-wrap" class="glass-panel">
+          <div class="minimap-header">
+            <span id="minimap-coords" class="mono">0.0000, 0.0000</span>
+            <button id="minimap-mode-btn" class="minimap-toggle-btn">Map: Vector</button>
+          </div>
+          <canvas id="minimap-canvas" width="288" height="202"></canvas>
+        </div>
+      </div>
+
+      <!-- Pause overlay (ESC). The navbar and settings stay usable while paused. -->
+      <div id="pause-overlay" class="hidden">
+        <div class="pause-card glass-panel">
+          <h2>Paused</h2>
+          <p>Click the game or press <kbd>Esc</kbd> to continue. The mouse looks around freely while playing.</p>
+          <button id="pause-resume-btn" class="primary-btn">Resume</button>
+        </div>
+      </div>
+
+      <!-- Welcome Prompt (until user enters a place) -->
+      <div id="welcome-prompt">
+        <div class="welcome-card glass-panel">
+          <h1>World Drive <span class="accent">3D</span></h1>
+          <p>
+            Search any place or coordinates in the top navbar and press <strong>Go</strong> (or open <strong>⚙ Menu</strong> for Quick Spots)
+            to generate real-world terrain, sea, roads, buildings, and ride your Scooter Motorcycle.
+          </p>
+          <div class="welcome-keys">
+            <span><kbd>WASD</kbd> Ride / Walk</span>
+            <span><kbd>F</kbd> Dismount / Ride</span>
+            <span><kbd>Space</kbd> Drift / Jump</span>
+            <span><kbd>V</kbd> 1st Person</span>
+            <span><kbd>B</kbd> City Cam</span>
+            <span><kbd>C</kbd> Camera</span>
+            <span><kbd>L</kbd> Lights</span>
+            <span><kbd>T</kbd> Traffic</span>
+            <span><kbd>Q</kbd> Wheelie</span>
+            <span><kbd>Shift</kbd> Boost</span>
+            <span><kbd>Mouse</kbd> Look (click view)</span>
+            <span><kbd>Esc</kbd> Pause</span>
+            <span><kbd>M</kbd> Music</span>
+            <span><kbd>R</kbd> Reset</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contextual Enter/Exit Vehicle Prompt -->
+      <div id="interact-prompt" class="glass-panel hidden"></div>
+
+      <!-- Loading Overlay -->
+      <div id="loading-overlay" class="hidden">
+        <div class="loading-card glass-panel">
+          <div class="spinner"></div>
+          <h2 id="loading-title">Generating 3D World...</h2>
+          <p id="loading-detail">Fetching elevation &amp; OpenStreetMap geometry</p>
+          <div class="progress-track">
+            <div id="loading-progress"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Notifications -->
+      <div id="toast-container"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
